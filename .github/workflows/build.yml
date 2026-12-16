@@ -19,7 +19,17 @@ jobs:
           gradle-version: 8.2
       - name: Unzip
         run: |
-          for z in *.zip; do unzip -q -o "$z"; done
+          for z in *.zip; do
+            case "$z" in *server*) continue;; esac
+            unzip -q -o "$z"
+          done
+      - name: Configure
+        run: |
+          sed -i "s|__REPO__|${{ github.repository }}|" Uda/app/src/main/java/uz/bro/uda/Config.java
+          if grep -q "__REPO__" Uda/app/src/main/java/uz/bro/uda/Config.java; then
+            echo "::error::Config.java ichida __REPO__ almashtirilmadi"
+            exit 1
+          fi
       - name: Keystore
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
